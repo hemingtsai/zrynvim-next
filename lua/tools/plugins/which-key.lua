@@ -9,8 +9,6 @@ return {
             { "<leader>f", group = "Find" },
             { "<leader>g", group = "Git" },
             { "<leader>t", group = "Toggle" },
-            { "<leader>e", group = "File explorer" },
-            { "<leader>d", group = "Diagnostics" },
         })
     end,
 }
