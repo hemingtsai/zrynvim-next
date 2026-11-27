@@ -35,7 +35,7 @@ nvim --headless "+Lazy! sync" +qa
 .
 ├── init.lua                         # 入口：加载 core → loader
 ├── lua/
-│   ├── loader.lua                   # lazy.nvim 引导与插件加载入口
+│   ├── loader.lua                   # lazy.nvim 引导、插件与原生配置加载入口
 │   ├── core/                        # 无插件依赖的基础配置
 │   │   ├── options.lua              # 编辑器选项（缩进/搜索/undo 等）
 │   │   ├── keymaps.lua              # 全局快捷键（Leader = Space）
@@ -76,7 +76,7 @@ Leader 键设为 **空格键**。
 | `<leader>+/-/=` | n | 调整窗口大小 |
 | `<leader>p` | x | 粘贴（不覆盖寄存器） |
 | `<leader>h` | n | 清除搜索高亮 |
-| `<leader>r` | n | 重新加载当前文件 |
+| `<leader>r` | n | 重新加载/执行当前文件（`:so %`，主要对 lua/vim 配置有效） |
 | `<leader>y` | n | 复制全部内容 |
 | `H / L` | n | 行首 / 行尾 |
 
@@ -124,7 +124,7 @@ Leader 键设为 **空格键**。
 - 缩进：4 空格（Tab → 空格），智能缩进
 - 搜索：忽略大小写 + 大写时区分
 - 持久化 undo（存放在 `~/.local/state/nvim/undo/`）
-- 系统剪贴板集成、自动保存
+- 系统剪贴板集成、切换 buffer / 执行 `:make` 时自动保存（`autowrite`）
 
 ### core/keymaps.lua
 
@@ -142,7 +142,12 @@ Leader 键设为 **空格键**。
 
 ### loader.lua
 
-lazy.nvim 引导脚本，通过 `{ import = "目录" }` 自动发现并加载所有插件。新增插件只需在对应目录下创建文件，无需修改入口。
+lazy.nvim 引导脚本，承担两件事：
+
+1. 通过 `{ import = "code.plugins" }` / `{ import = "tools.plugins" }` 自动发现并加载插件；
+2. 在 `lazy.setup()` 之后递归扫描 `code/configs` 与 `tools/configs` 下的所有 `.lua` 文件并 `require`，用于加载 LSP、诊断等非插件原生配置。
+
+新增插件或原生配置只需在对应目录下创建文件，无需修改入口。
 
 ### code/configs/lsp.lua
 
@@ -153,7 +158,7 @@ lazy.nvim 引导脚本，通过 `{ import = "目录" }` 自动发现并加载所
 - **tailwindcss**：Mason 安装，Tailwind CSS
 - **lua_ls**：Mason 安装，Lua 语言服务
 
-辅助函数 `mason_server_cmd` 优先使用系统二进制，未找到则回退到 Mason 安装路径。
+辅助函数 `mason_server_cmd` 优先使用 Mason 安装的二进制，未安装（或 registry 尚未就绪）时回退到系统 `PATH` 中的命令；所有调用都做了 `pcall` 保护，不会因缺少包而中断启动。
 
 ### 代码补全（cmp.lua）
 
@@ -183,8 +188,12 @@ return {
 
 编辑 `lua/code/configs/lsp.lua`，参照现有模式：
 
-1. 在 `mason.lua` 中添加 `ensure_installed`（若用 mason-lspconfig）
-2. 在 `lsp.lua` 中添加 `vim.lsp.config` 和 `vim.lsp.enable`
+1. 用 `:MasonInstall <server>` 安装对应的服务器包（本项目不使用 `mason-lspconfig`，命令路径由 `mason_server_cmd` 自动解析）；
+2. 在 `lsp.lua` 中添加 `vim.lsp.config.<name> = { ... }` 并调用 `vim.lsp.enable("<name>")`。
+
+## 版本锁定
+
+`lazy-lock.json` 已纳入版本控制，用于锁定插件版本、保证安装可复现。更新插件后请一并提交该文件。
 
 ## License
 
