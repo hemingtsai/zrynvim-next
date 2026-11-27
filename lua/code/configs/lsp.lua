@@ -1,16 +1,34 @@
 -- lua/code/configs/lsp.lua
 -- clangd 使用系统安装的，其他 LSP 通过 Mason 安装（但路径自动检测）
 
--- 辅助函数：获取 Mason 安装的服务器命令（如果已安装）
+-- 辅助函数：优先使用 Mason 安装的服务器，未安装则回退到默认命令
+-- 注意：Mason 的 registry 可能尚未就绪，所有调用都必须受 pcall 保护
 local function mason_server_cmd(server_name, default_cmd)
     local ok, mason_registry = pcall(require, "mason-registry")
-    if not ok then return default_cmd end
-    local pkg = mason_registry.get_package(server_name)
-    if pkg and pkg:is_installed() then
-        local bin_path = pkg:get_install_path() .. "/bin/" .. default_cmd[1]
-        return { bin_path, unpack(default_cmd, 2) }
+    if not ok then
+        return default_cmd
     end
-    return default_cmd
+
+    local found, pkg = pcall(mason_registry.get_package, server_name)
+    if not found or not pkg then
+        return default_cmd
+    end
+
+    local installed_ok, installed = pcall(pkg.is_installed, pkg)
+    if not installed_ok or not installed then
+        return default_cmd
+    end
+
+    local path_ok, install_path = pcall(pkg.get_install_path, pkg)
+    if not path_ok or not install_path then
+        return default_cmd
+    end
+
+    local cmd = { install_path .. "/bin/" .. default_cmd[1] }
+    for i = 2, #default_cmd do
+        cmd[#cmd + 1] = default_cmd[i]
+    end
+    return cmd
 end
 
 -- clangd (系统安装)
@@ -57,8 +75,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
         vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
         vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
         vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
-        vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
-        vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+        vim.keymap.set("n", "[d", function()
+            vim.diagnostic.jump({ count = -1, float = true })
+        end, opts)
+        vim.keymap.set("n", "]d", function()
+            vim.diagnostic.jump({ count = 1, float = true })
+        end, opts)
         vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
     end,
 })
