@@ -4,8 +4,20 @@ return {
     version = "*",
     -- 使用 keys 字段确保快捷键在插件加载前即注册
     keys = {
-        { "<leader>e", function() require("mini.files").open(vim.api.nvim_buf_get_name(0)) end, desc = "Open mini.files in current file's directory" },
-        { "<leader>E", function() require("mini.files").browse() end, desc = "Browse current working directory" },
+        {
+            "<leader>e",
+            function()
+                require("mini.files").open(vim.api.nvim_buf_get_name(0))
+            end,
+            desc = "Open mini.files in current file's directory",
+        },
+        {
+            "<leader>E",
+            function()
+                require("mini.files").browse()
+            end,
+            desc = "Browse current working directory",
+        },
     },
     config = function()
         require("mini.files").setup({

@@ -6,10 +6,10 @@ return {
     config = function()
         require("gitsigns").setup({
             signs = {
-                add          = { text = "│" },
-                change       = { text = "│" },
-                delete       = { text = "_" },
-                topdelete    = { text = "‾" },
+                add = { text = "│" },
+                change = { text = "│" },
+                delete = { text = "_" },
+                topdelete = { text = "‾" },
                 changedelete = { text = "~" },
             },
             on_attach = function(bufnr)
@@ -17,14 +17,22 @@ return {
                 local opts = { buffer = bufnr, remap = false }
 
                 vim.keymap.set("n", "]c", function()
-                    if vim.wo.diff then return "]c" end
-                    vim.schedule(function() gs.next_hunk() end)
+                    if vim.wo.diff then
+                        return "]c"
+                    end
+                    vim.schedule(function()
+                        gs.next_hunk()
+                    end)
                     return "<Ignore>"
                 end, { buffer = bufnr, expr = true, desc = "Next hunk" })
 
                 vim.keymap.set("n", "[c", function()
-                    if vim.wo.diff then return "[c" end
-                    vim.schedule(function() gs.prev_hunk() end)
+                    if vim.wo.diff then
+                        return "[c"
+                    end
+                    vim.schedule(function()
+                        gs.prev_hunk()
+                    end)
                     return "<Ignore>"
                 end, { buffer = bufnr, expr = true, desc = "Previous hunk" })
 

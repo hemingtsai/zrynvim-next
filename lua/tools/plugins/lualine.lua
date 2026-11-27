@@ -5,7 +5,7 @@ return {
     config = function()
         require("lualine").setup({
             options = {
-                theme = "auto",           -- 自动适配 colorscheme
+                theme = "auto", -- 自动适配 colorscheme
                 component_separators = { left = "", right = "" },
                 section_separators = { left = "", right = "" },
             },

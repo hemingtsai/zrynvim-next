@@ -12,12 +12,17 @@ return {
             defaults = {
                 file_ignore_patterns = { "node_modules", ".git", "build", "dist" },
                 vimgrep_arguments = {
-                    "rg", "--color=never", "--no-heading", "--with-filename",
-                    "--line-number", "--column", "--smart-case",
+                    "rg",
+                    "--color=never",
+                    "--no-heading",
+                    "--with-filename",
+                    "--line-number",
+                    "--column",
+                    "--smart-case",
                 },
             },
             pickers = {
-                find_files = { hidden = true },   -- 显示隐藏文件
+                find_files = { hidden = true }, -- 显示隐藏文件
             },
             extensions = {
                 -- 可在这里启用其他扩展，如 fzf
